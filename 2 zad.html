@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кейс-задача № 2</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+      color: #222;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Кейс-задача № 2</h1>
+    <p class="description">
+      Введите дату рождения, чтобы узнать день недели, високосный год, возраст и увидеть дату в виде электронного табло.
+    </p>
+    
+    <div class="form">
+      <div>
+        <label for="day">День</label>
+        <input type="number" id="day" placeholder="Например: 15">
+      </div>
+
+      <div>
+        <label for="month">Месяц</label>
+        <input type="number" id="month" placeholder="Например: 8">
+      </div>
+
+      <div>
+        <label for="year">Год</label>
+        <input type="number" id="year" placeholder="Например: 2005">
+      </div>
+    </div>
+
+    <button onclick="showResult()">Показать результат</button>
+
+    <div class="error" id="error"></div>
+
+    <div class="result" id="result">
+      <p><strong>Дата рождения:</strong> <span id="birthDate"></span></p>
+      <p><strong>День недели:</strong> <span id="dayOfWeek"></span></p>
+      <p><strong>Високосный год:</strong> <span id="leapYear"></span></p>
+      <p><strong>Возраст пользователя:</strong> <span id="age"></span></p>
+
+      <div class="stars-title">Дата рождения в формате электронного табло:</div>
+      <pre id="starsDate"></pre>
+    </div>
+  </div>
+
+  <script>
+    // Функция для проверки високосного года
+    function isLeapYear(year) {
+      return (year % 400 === 0) || (year % 4 === 0 && year % 100 !== 0);
+    }
+
+    // Функция для определения дня недели
+    function getDayOfWeek(day, month, year) {
+      const date = new Date(year, month - 1, day);
+
+      const daysOfWeek = [
+        "Воскресенье",
+        "Понедельник",
+        "Вторник",
+        "Среда",
+        "Четверг",
+        "Пятница",
+        "Суббота"
+      ];
+
+      return daysOfWeek[date.getDay()];
+    }
+
+    // Функция для расчёта возраста
+    function getAge(day, month, year) {
+      const today = new Date();
+      let age = today.getFullYear() - year;
+
+      const currentMonth = today.getMonth() + 1;
+      const currentDay = today.getDate();
+
+      if (currentMonth < month || (currentMonth === month && currentDay < day)) {
+        age--;
+      }
+
+      return age;
+    }
+
+    // Функция для проверки корректности даты
+    function isValidDate(day, month, year) {
+      const date = new Date(year, month - 1, day);
+
+      return (
+        date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day
+      );
+    }
+
+    // Цифры в виде звёздочек
+    const digits = {
+      "0": [
+        " *** ",
+        "*   *",
+        "*   *",
+        "*   *",
+        "*   *",
+        "*   *",
+        " *** "
+      ],
+      "1": [
+        "  *  ",
+        " **  ",
+        "* *  ",
+        "  *  ",
+        "  *  ",
+        "  *  ",
+        "*****"
+      ],
+      "2": [
+        " *** ",
+        "*   *",
+        "    *",
+        "   * ",
+        "  *  ",
+        " *   ",
+        "*****"
+      ],
+      "3": [
+        " *** ",
+        "*   *",
+        "    *",
+        " *** ",
+        "    *",
+        "*   *",
+        " *** "
+      ],
+      "4": [
+        "*   *",
+        "*   *",
+        "*   *",
+        "*****",
+        "    *",
+        "    *",
+        "    *"
+      ],
+      "5": [
+        "*****",
+        "*    ",
+        "*    ",
+        "**** ",
+        "    *",
+        "*   *",
+        " *** "
+      ],
+      "6": [
+        " *** ",
+        "*   *",
+        "*    ",
+        "**** ",
+        "*   *",
+        "*   *",
+        " *** "
+      ],
+      "7": [
+        "*****",
+        "    *",
+        "   * ",
+        "  *  ",
+        " *   ",
+        " *   ",
+        " *   "
+      ],
+      "8": [
+        " *** ",
+        "*   *",
+        "*   *",
+        " *** ",
+        "*   *",
+        "*   *",
+        " *** "
+      ],
+      "9": [
+        " *** ",
+        "*   *",
+        "*   *",
+        " ****",
+        "    *",
+        "*   *",
+        " *** "
+      ],
+      " ": [
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     "
+      ]
+    };
+
+    // Функция для создания даты звёздочками
+    function getDateWithStars(dateString) {
+      const rows = ["", "", "", "", "", "", ""];
+
+      for (let symbol of dateString) {
+        const pattern = digits[symbol];
+
+        for (let i = 0; i < 7; i++) {
+          rows[i] += pattern[i] + "  ";
+        }
+      }
+
+      return rows.join("\n");
+    }
+
+    // Основная функция вывода результата
+    function showResult() {
+      const day = Number(document.getElementById("day").value);
+      const month = Number(document.getElementById("month").value);
+      const year = Number(document.getElementById("year").value);
+
+      const errorBlock = document.getElementById("error");
+      const resultBlock = document.getElementById("result");
+
+      errorBlock.style.display = "none";
+      resultBlock.style.display = "none";
+
+      if (!day || !month || !year) {
+        errorBlock.textContent = "Ошибка: заполните все поля.";
+        errorBlock.style.display = "block";
+        return;
+      }
+
+      if (!isValidDate(day, month, year)) {
+        errorBlock.textContent = "Ошибка: введена некорректная дата.";
+        errorBlock.style.display = "block";
+        return;
+      }
+
+      const dayString = String(day).padStart(2, "0");
+      const monthString = String(month).padStart(2, "0");
+      const yearString = String(year);
+
+      const formattedDate = `${dayString} ${monthString} ${yearString}`;
+
+      document.getElementById("birthDate").textContent = formattedDate;
+      document.getElementById("dayOfWeek").textContent = getDayOfWeek(day, month, year);
+      document.getElementById("leapYear").textContent = isLeapYear(year) ? "Да" : "Нет";
+      document.getElementById("age").textContent = getAge(day, month, year);
+      document.getElementById("starsDate").textContent = getDateWithStars(formattedDate);
+
+      resultBlock.style.display = "block";
+    }
+  </script>
+
+</body>
+</html>
